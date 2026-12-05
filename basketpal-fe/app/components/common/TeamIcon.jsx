@@ -1,19 +1,13 @@
-import { Image } from "@chakra-ui/react";
-
 import { League } from '../../util/league';
 
-const TeamIcon = ({teamId, league}) => {
-
-    let src = league === League.NBA ?
-        `https://cdn.nba.com/logos/nba/${teamId}/primary/L/logo.svg` :
-        `https://cdn.wnba.com/logos/wnba/${teamId}/primary/D/logo.svg`
+const TeamIcon = ({ teamId, league }) => {
+    const src = league === League.NBA
+        ? `https://cdn.nba.com/logos/nba/${teamId}/primary/L/logo.svg`
+        : `https://cdn.wnba.com/logos/wnba/${teamId}/primary/D/logo.svg`;
 
     return (
-        <Image
-            src={src}
-            w="16px"
-        />
-    )
-}
+        <img src={src} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+    );
+};
 
 export default TeamIcon;

@@ -1,21 +1,17 @@
-import { Box, Flex, Text } from '@chakra-ui/react';
 import Microtron from '../components/Microtron';
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import axios from "../util/axios";
 import dayjs from 'dayjs';
 
-export const meta = () => {
-    return [
-        { title: 'Basketpal' },
-        { name: 'description', content: 'Welcome to Remix!' },
-    ];
-};
+export const meta = () => [
+    { title: 'Basketpal' },
+    { name: 'description', content: 'Live NBA game tracker' },
+];
 
 export const loader = async () => {
     const response = await axios.get("/games/upcoming");
-    const gameDates = await response.data;
-    return json(gameDates);
+    return json(response.data);
 };
 
 function formatDateLabel(dateStr) {
@@ -31,32 +27,19 @@ export default function Index() {
     const data = useLoaderData();
 
     return (
-        <Flex
-            direction="column"
-            align="center"
-            w="100%"
-            minH="100vh"
-            bg="#060e1a"
-            pb="12"
-        >
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', minHeight: '100vh', background: 'var(--bg)', paddingBottom: 'var(--sp-8)' }}>
             {data.map(({ gameDate, games }) => (
-                <Box key={gameDate} w="100%" maxW="480px" mt="8">
-                    <Text
-                        fontSize="xs"
-                        fontWeight="bold"
-                        color="whiteAlpha.400"
-                        letterSpacing="widest"
-                        textTransform="uppercase"
-                        px="2"
-                        mb="3"
-                    >
+                <div key={gameDate} style={{ width: '100%', maxWidth: '480px', marginTop: 'var(--sp-7)' }}>
+                    <div className="caps" style={{ padding: '0 var(--sp-2)', marginBottom: 'var(--sp-3)' }}>
                         {formatDateLabel(gameDate)}
-                    </Text>
-                    {games.map(g => (
-                        <Microtron key={g.gameId} game={g} />
-                    ))}
-                </Box>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
+                        {games.map(g => (
+                            <Microtron key={g.gameId} game={g} />
+                        ))}
+                    </div>
+                </div>
             ))}
-        </Flex>
+        </div>
     );
 }

@@ -1,27 +1,20 @@
-import {
-    Flex,
-    Heading,
-} from '@chakra-ui/react';
 import ScoreBreakdown from './ScoreBreakdown';
-
 import TeamScore from './TeamScore';
 
 export default function Scoreboard({ gameData }) {
+    const isLive = gameData.gameStatus === 2;
 
     return (
-        <Flex mb="2" width="100%">
-            <TeamScore isHome gameData={gameData} />
-
-            <Flex 
-                direction="column" 
-                align="center" 
-                mt="3"
-            >
-                <Heading fontSize="2xl">{gameData.gameStatusText}</Heading>
-                <ScoreBreakdown gameData={gameData} />
-            </Flex>
-
-            <TeamScore gameData={gameData} />
-        </Flex>
+        <div style={{ width: '100%' }}>
+            <div className="scoreboard">
+                <TeamScore isHome gameData={gameData} />
+                <div className="scoreboard__center">
+                    {isLive && <span className="badge badge--live">Live</span>}
+                    <div className="scoreboard__status">{gameData.gameStatusText}</div>
+                </div>
+                <TeamScore gameData={gameData} />
+            </div>
+            <ScoreBreakdown gameData={gameData} />
+        </div>
     );
 }

@@ -1,226 +1,157 @@
-import {
-    Table,
-    Tbody,
-    Tr,
-    Th,
-    Td,
-    TableContainer,
-    Image,
-    HStack,
-} from '@chakra-ui/react';
-
 export default function TeamStatsComparison({
     leftTeam,
     rightTeam,
     leftTeamStats = leftTeam.statistics,
-    rightTeamStats = rightTeam.statistics
+    rightTeamStats = rightTeam.statistics,
 }) {
-
-    const gameStatRows = [
+    const statRows = [
         {
-            title: "Offensive Rebounds",
+            title: 'Offensive Rebounds',
             statKeys: ['reboundsOffensive'],
-            statFunction: (stats) => ({
-                formatted: stats.reboundsOffensive,
-                value: stats.reboundsOffensive
-            })
+            statFunction: s => ({ formatted: s.reboundsOffensive, value: s.reboundsOffensive }),
         },
         {
-            title: "Rebounds",
+            title: 'Rebounds',
             statKeys: ['reboundsTotal'],
-            statFunction: (stats) => ({
-                formatted: stats.reboundsTotal,
-                value: stats.reboundsTotal
-            })
+            statFunction: s => ({ formatted: s.reboundsTotal, value: s.reboundsTotal }),
         },
         {
-            title: "Assists",
+            title: 'Assists',
             statKeys: ['assists'],
-            statFunction: (stats) => ({
-                formatted: stats.assists,
-                value: stats.assists
-            })
+            statFunction: s => ({ formatted: s.assists, value: s.assists }),
         },
         {
-            title: "Blocks",
+            title: 'Blocks',
             statKeys: ['blocks'],
-            statFunction: (stats) => ({
-                formatted: stats.blocks,
-                value: stats.blocks
-            })
+            statFunction: s => ({ formatted: s.blocks, value: s.blocks }),
         },
         {
-            title: "Steals",
+            title: 'Steals',
             statKeys: ['steals'],
-            statFunction: (stats) => ({
-                formatted: stats.steals,
-                value: stats.steals
-            })
+            statFunction: s => ({ formatted: s.steals, value: s.steals }),
         },
         {
-            title: "Turnovers",
+            title: 'Turnovers',
             statKeys: ['turnovers'],
             isPositiveStat: false,
-            statFunction: (stats) => ({
-                formatted: stats.turnovers,
-                value: stats.turnovers
-            })
+            statFunction: s => ({ formatted: s.turnovers, value: s.turnovers }),
         },
         {
-            title: "Shooting",
+            title: 'Shooting',
             statKeys: ['fieldGoalsMade', 'fieldGoalsAttempted'],
-            statFunction: (stats) => {
-                const made = stats.fieldGoalsMade;
-                const attempted = stats.fieldGoalsAttempted;
-                const percentage = ((made / attempted) * 100).toFixed(1);
-
-                return {
-                    formatted: `${made} / ${attempted} (${percentage}%)`,
-                    value: parseFloat(percentage)
-                };
-            }
+            statFunction: s => {
+                const pct = ((s.fieldGoalsMade / s.fieldGoalsAttempted) * 100).toFixed(1);
+                return { formatted: `${s.fieldGoalsMade}/${s.fieldGoalsAttempted} (${pct}%)`, value: parseFloat(pct) };
+            },
         },
         {
-            title: "Free Throws",
+            title: 'Free Throws',
             statKeys: ['freeThrowsMade', 'freeThrowsAttempted'],
-            statFunction: (stats) => {
-                const made = stats.freeThrowsMade;
-                const attempted = stats.freeThrowsAttempted;
-                const percentage = ((made / attempted) * 100).toFixed(1);
-
-                return {
-                    formatted: `${made} / ${attempted} (${percentage}%)`,
-                    value: parseFloat(percentage)
-                };
-            }
+            statFunction: s => {
+                const pct = ((s.freeThrowsMade / s.freeThrowsAttempted) * 100).toFixed(1);
+                return { formatted: `${s.freeThrowsMade}/${s.freeThrowsAttempted} (${pct}%)`, value: parseFloat(pct) };
+            },
         },
         {
-            title: "3PT Shooting",
+            title: '3PT Shooting',
             statKeys: ['threePointersMade', 'threePointersAttempted'],
-            statFunction: (stats) => {
-                const made = stats.threePointersMade;
-                const attempted = stats.threePointersAttempted;
-                const percentage = ((made / attempted) * 100).toFixed(1);
-
-                return {
-                    formatted: `${made} / ${attempted} (${percentage}%)`,
-                    value: parseFloat(percentage)
-                };
-            }
+            statFunction: s => {
+                const pct = ((s.threePointersMade / s.threePointersAttempted) * 100).toFixed(1);
+                return { formatted: `${s.threePointersMade}/${s.threePointersAttempted} (${pct}%)`, value: parseFloat(pct) };
+            },
         },
         {
-            title: "Bench Points",
+            title: 'Bench Points',
             statKeys: ['benchPoints'],
-            statFunction: (stats) => ({
-                value: stats.benchPoints,
-                formatted: stats.benchPoints
-            })
+            statFunction: s => ({ formatted: s.benchPoints, value: s.benchPoints }),
         },
         {
-            title: "Biggest Lead",
+            title: 'Biggest Lead',
             statKeys: ['biggestLead'],
-            statFunction: (stats) => ({
-                value: stats.biggestLead,
-                formatted: stats.biggestLead
-            })
+            statFunction: s => ({ formatted: s.biggestLead, value: s.biggestLead }),
         },
         {
-            title: "Points in the Paint",
+            title: 'Points in Paint',
             statKeys: ['pointsInThePaint'],
-            statFunction: (stats) => ({
-                value: stats.pointsInThePaint,
-                formatted: stats.pointsInThePaint
-            })
+            statFunction: s => ({ formatted: s.pointsInThePaint, value: s.pointsInThePaint }),
         },
         {
-            title: "Fast Break Points",
+            title: 'Fast Break Pts',
             statKeys: ['fastBreakPointsMade'],
-            statFunction: (stats) => ({
-                value: stats.fastBreakPointsMade,
-                formatted: stats.fastBreakPointsMade
-            })
-        }
+            statFunction: s => ({ formatted: s.fastBreakPointsMade, value: s.fastBreakPointsMade }),
+        },
     ];
 
-    const filteredGameStatRows = gameStatRows.filter(
-        row => row.statKeys.every(key => leftTeamStats.hasOwnProperty(key) && rightTeamStats.hasOwnProperty(key))
+    const filtered = statRows.filter(row =>
+        row.statKeys.every(k => Object.prototype.hasOwnProperty.call(leftTeamStats, k) && Object.prototype.hasOwnProperty.call(rightTeamStats, k))
     );
 
     return (
-        <TableContainer fontSize="large">
-            <Table>
-                <Tbody>
-                    <Tr>
-                        <Th></Th>
-                        <Td>
-                            <HStack>
-                                <Image
-                                    src={`https://cdn.nba.com/logos/nba/${leftTeam.teamId}/primary/L/logo.svg`}
-                                    w="32px"
-                                />
-                                <span>{leftTeam.teamTricode}</span>
-                            </HStack>
-                        </Td>
-                        <Td>
-                            <HStack>
-                                <Image
-                                    src={`https://cdn.nba.com/logos/nba/${rightTeam.teamId}/primary/L/logo.svg`}
-                                    w="32px"
-                                />
-                                <span>{rightTeam.teamTricode}</span>
-                            </HStack>
-                        </Td>
-                    </Tr>
-                    {filteredGameStatRows.map((row, index) => (
-                        <GameStatRow
-                            key={index}
-                            title={row.title}
-                            leftTeamStats={leftTeamStats}
-                            rightTeamStats={rightTeamStats}
-                            statFunction={row.statFunction}
-                            isPositiveStat={row.isPositiveStat ?? true}
-                        />
-                    ))}
-                </Tbody>
-            </Table>
-        </TableContainer>
+        <div style={{ width: '100%' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 1fr', gap: 'var(--sp-4)', padding: 'var(--sp-3) var(--sp-3) var(--sp-4)', borderBottom: '2px solid var(--line-strong)' }}>
+                <div data-team={leftTeam.teamTricode} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 'var(--sp-2)' }}>
+                    <img
+                        src={`https://cdn.nba.com/logos/nba/${leftTeam.teamId}/primary/L/logo.svg`}
+                        alt={leftTeam.teamTricode}
+                        style={{ width: '24px', height: '24px', objectFit: 'contain' }}
+                    />
+                    <span style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase', letterSpacing: 'var(--tr-caps)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
+                        {leftTeam.teamTricode}
+                    </span>
+                </div>
+                <div style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: 'var(--tr-caps)', color: 'var(--fg-dim)', alignSelf: 'center' }}>
+                    STAT
+                </div>
+                <div data-team={rightTeam.teamTricode} style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 'var(--sp-2)' }}>
+                    <img
+                        src={`https://cdn.nba.com/logos/nba/${rightTeam.teamId}/primary/L/logo.svg`}
+                        alt={rightTeam.teamTricode}
+                        style={{ width: '24px', height: '24px', objectFit: 'contain' }}
+                    />
+                    <span style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase', letterSpacing: 'var(--tr-caps)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
+                        {rightTeam.teamTricode}
+                    </span>
+                </div>
+            </div>
+
+            {filtered.map((row, i) => (
+                <StatRow
+                    key={i}
+                    title={row.title}
+                    leftStat={row.statFunction(leftTeamStats)}
+                    rightStat={row.statFunction(rightTeamStats)}
+                    isPositiveStat={row.isPositiveStat ?? true}
+                    leftTeamTricode={leftTeam.teamTricode}
+                    rightTeamTricode={rightTeam.teamTricode}
+                />
+            ))}
+        </div>
     );
 }
 
-const GameStatRow = ({ title, leftTeamStats, rightTeamStats, statFunction, isPositiveStat = true }) => {
-    const homeStat = statFunction(leftTeamStats);
-    const awayStat = statFunction(rightTeamStats);
+function StatRow({ title, leftStat, rightStat, isPositiveStat, leftTeamTricode, rightTeamTricode }) {
+    const leftBetter = isPositiveStat ? leftStat.value > rightStat.value : leftStat.value < rightStat.value;
+    const rightBetter = isPositiveStat ? rightStat.value > leftStat.value : rightStat.value < leftStat.value;
 
-    const isStatBetter = (selfStat, otherStat) => {
-        if (isPositiveStat) {
-            return selfStat.value > otherStat.value;
-        }
-        return otherStat.value > selfStat.value;
-    }
-
-    const getColor = (selfStat, otherStat) => {
-        return isStatBetter(selfStat, otherStat) ? 'yellow.400' : '';
-    }
-
-    const getBold = (selfStat, otherStat) => {
-        return isStatBetter(selfStat, otherStat) ? 'bold' : '';
-    }
+    const maxVal = Math.max(leftStat.value || 0, rightStat.value || 0);
+    const leftPct = maxVal > 0 ? (leftStat.value / maxVal) * 100 : 50;
+    const rightPct = maxVal > 0 ? (rightStat.value / maxVal) * 100 : 50;
 
     return (
-        <Tr>
-            <Th>{title}</Th>
-            <Td
-                color={getColor(homeStat, awayStat)}
-                fontWeight={getBold(homeStat, awayStat)}
-            >
-                {homeStat.formatted}
-            </Td>
-            <Td
-                color={getColor(awayStat, homeStat)}
-                fontWeight={getBold(awayStat, homeStat)}
-            >
-                {awayStat.formatted}
-            </Td>
-        </Tr>
+        <div className="stat-row">
+            <div className={`stat-row__val stat-row__val--left${leftBetter ? ' stat-row__val--lead' : ''}`} data-team={leftTeamTricode}>
+                <div className="stat-row__bar stat-row__bar--left">
+                    <div className="stat-row__bar-fill" style={{ width: `${leftPct}%` }} />
+                </div>
+                <span>{leftStat.formatted}</span>
+            </div>
+            <div className="stat-row__label">{title}</div>
+            <div className={`stat-row__val stat-row__val--right${rightBetter ? ' stat-row__val--lead' : ''}`} data-team={rightTeamTricode}>
+                <span>{rightStat.formatted}</span>
+                <div className="stat-row__bar stat-row__bar--right">
+                    <div className="stat-row__bar-fill" style={{ width: `${rightPct}%` }} />
+                </div>
+            </div>
+        </div>
     );
-};
+}
